@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="shortcut icon" href="/img/favicon.ico" type="image/x-icon">
+    <title>Dashboard Financeiro — Organizado</title>
+
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+    <!-- Ícones -->
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+
+    <style></style>
+  </head>
+
+  <body>
+    <div class="app">
+      <header>
+        <div>
+          <h1>Finance Controller</h1>
+          <div class="muted">
+            Gestão completa de salário, despesas fixas/variáveis e metas financeiras
+          </div>
+        </div>
+
+        <div class="controls">
+        <button id="toggleTheme" class="theme-btn" title="Alternar tema">
+            <i class='bx bx-sun'></i>
+        </button>
+        <button id="resetBtn">Resetar dados</button>
+        </div>
+
+      </header>
+
+      <main class="left">
+        <!-- RESUMO DO SALÁRIO -->
+        <section class="card summary">
+          <div class="card">
+            <div class="muted">Salário bruto</div>
+            <div class="big salary-edit">
+              <span id="salarioBrutoDisplay">R$ 0,00</span>
+              <input type="number" id="salarioBrutoInput" class="edit-input" placeholder="0.00" step="0.01" style="display: none;">
+              <button id="editSalarioBtn" class="edit-btn" title="Editar salário">
+                <i class='bx bx-edit-alt'></i>
+              </button>
+              <button id="saveSalarioBtn" class="save-btn" style="display: none;" title="Salvar salário">
+                <i class='bx bx-check'></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="muted">Descontos</div>
+            <div class="big discounts-edit">
+              <span id="descontosDisplay">R$ 0,00</span>
+              <input type="number" id="descontosInput" class="edit-input" placeholder="0.00" step="0.01" style="display: none;">
+              <button id="editDescontosBtn" class="edit-btn" title="Editar descontos">
+                <i class='bx bx-edit-alt'></i>
+              </button>
+              <button id="saveDescontosBtn" class="save-btn" style="display: none;" title="Salvar descontos">
+                <i class='bx bx-check'></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="muted">Salário líquido</div>
+            <div class="big" id="liquidoDisplay">R$ 0,00</div>
+          </div>
+        </section>
+
+        <!-- ADICIONAR TRANSAÇÃO COM CATEGORIAS ORGANIZADAS -->
+        <section class="card">
+          <h3 style="margin: 0 0 8px 0">Adicionar transação</h3>
+          <form id="txForm">
+            <input type="date" name="date" required />
+            <select name="type">
+              <option value="expense">Despesa</option>
+              <option value="income">Receita</option>
+            </select>
+            
+            <select name="categoryType" id="categoryType">
+              <option value="fixed">Despesa Fixa</option>
+              <option value="variable">Despesa Variável</option>
+              <option value="income">Receita</option>
+            </select>
+            
+            <select name="category" id="categorySelect" required>
+              <!-- Categorias serão preenchidas via JavaScript -->
+            </select>
+            
+            <input
+              type="number"
+              name="value"
+              placeholder="Valor"
+              step="0.01"
+              required
+            />
+            <select name="accountId" id="accountSelect"></select>
+            <input type="text" name="description" placeholder="Descrição (opcional)" />
+            <button type="submit">Adicionar</button>
+          </form>
+        </section>
+
+        <!-- VISÃO DAS DESPESAS FIXAS VS VARIÁVEIS -->
+        <section class="card charts">
+          <div>
+            <h4 style="margin: 0 0 8px 0">Despesas Fixas vs Variáveis</h4>
+            <canvas id="expenseTypeChart" height="200"></canvas>
+          </div>
+
+          <div>
+            <h4 style="margin: 0 0 8px 0">Despesas por Categoria</h4>
+            <canvas id="categoryChart" height="200"></canvas>
+          </div>
+        </section>
+
+        <section class="card">
+          <h3 style="margin: 0 0 8px 0">Transações recentes</h3>
+          <div class="transactions" id="txList"></div>
+        </section>
+      </main>
+
+      <aside class="right">
+        <!-- CONTAS -->
+        <section class="card">
+          <h3 style="margin: 0 0 8px 0">Contas & cartões</h3>
+          <div class="accounts" id="accountsList"></div>
+
+          <hr style="border: none; height: 10px; background: transparent; margin: 8px 0" />
+
+          <form id="accountForm">
+            <input name="name" placeholder="Nome da conta (ex: Nubank)" required />
+            <input name="balance" type="number" placeholder="Saldo inicial" step="0.01" required />
+            <button type="submit">Adicionar conta</button>
+          </form>
+        </section>
+
+        <!-- METAS COM PROGRESSO -->
+        <section class="card">
+        <h3 style="margin: 0 0 8px 0">Metas</h3>
+        
+        <!-- Formulário para criar meta -->
+        <form id="goalForm">
+            <input name="title" placeholder="Nome da meta (ex: Fundo emergência)" required />
+            <input name="target" type="number" placeholder="Valor alvo" step="0.01" required />
+            <button type="submit">Criar meta</button>
+        </form>
+
+        <!-- Adicionar valor à meta -->
+        <div class="card" style="background: rgba(255,255,255,0.05); margin: 12px 0; padding: 12px;">
+            <div class="muted small">Adicionar valor à meta:</div>
+            <form id="addToGoalForm" style="margin-top: 8px;">
+            <select name="goalId" id="goalSelect" required>
+                <option value="">Selecione a meta</option>
+            </select>
+            <input type="number" name="amount" placeholder="Valor" step="0.01" required />
+            <input type="date" name="depositDate" required />
+            <button type="submit" style="background: var(--success); border-color: var(--success);">
+                <i class='bx bx-plus'></i>
+            </button>
+            </form>
+        </div>
+
+        <!-- Lista de metas -->
+        <div id="goalsList"></div>
+        </section>
+
+        <!-- RESUMO DAS DESPESAS -->
+        <section class="card">
+          <h3 style="margin: 0 0 8px 0">Resumo das Despesas</h3>
+          <div class="expense-summary">
+            <div class="expense-item">
+              <div class="expense-label">Despesas Fixas</div>
+              <div class="expense-value" id="fixedExpensesTotal">R$ 0,00</div>
+            </div>
+            <div class="expense-item">
+              <div class="expense-label">Despesas Variáveis</div>
+              <div class="expense-value" id="variableExpensesTotal">R$ 0,00</div>
+            </div>
+            <div class="expense-item total">
+              <div class="expense-label">Total de Despesas</div>
+              <div class="expense-value" id="totalExpenses">R$ 0,00</div>
+            </div>
+            <div class="expense-item available">
+              <div class="expense-label">Saldo Disponível</div>
+              <div class="expense-value" id="availableBalance">R$ 0,00</div>
+            </div>
+          </div>
+        </section>
+      </aside>
+
+    <footer>
+    <div class="footer-simple">
+        Desenvolvido por <strong>Henrique Medeiros</strong> • 
+        Sistema de controle financeiro pessoal
+    </div>
+    </footer>
+    </div>
+
+    <script src="/js/script.js"></script>
+  </body>
+</html>
