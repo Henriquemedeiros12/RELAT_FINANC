@@ -1,2 +1,2 @@
 # RELAT_FINANC
- APP de Relatório de Finanças
+ APP de Relatório de Finanças.
